@@ -1,4 +1,6 @@
 - [bridge](https://github.com/aryankori/bridge): agent interoperability and orchestration layer (TypeScript)
+- [meowdoku](https://github.com/aryankori/meowdoku): solves Meowdoku puzzles from a phone screenshot, with an Android app (Python, Kotlin)
+- [quant-trading-portfolio-suite](https://github.com/aryankori/quant-trading-portfolio-suite): options pricing, risk metrics, and strategy backtesting with a Flask dashboard (Python)
 - [apple-stock-vs-iphone](https://github.com/aryankori/apple-stock-vs-iphone): AAPL returns vs. buying each iPhone, 2007-2026 (TypeScript)
 
 <picture>

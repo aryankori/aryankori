@@ -1,7 +1,12 @@
-- [bridge](https://github.com/aryankori/bridge): agent interoperability and orchestration layer (TypeScript)
+- [bridge](https://github.com/aryankori/bridge): checks which of two AI coding agents' conflicting branches has code-owner sign-off (TypeScript)
 - [meowdoku](https://github.com/aryankori/meowdoku): solves Meowdoku puzzles from a phone screenshot, with an Android app (Python, Kotlin)
-- [quant-trading-portfolio-suite](https://github.com/aryankori/quant-trading-portfolio-suite): options pricing, risk metrics, and strategy backtesting with a Flask dashboard (Python)
-- [apple-stock-vs-iphone](https://github.com/aryankori/apple-stock-vs-iphone): AAPL returns vs. buying each iPhone, 2007-2026 (TypeScript)
+- [quant-trading-portfolio-suite](https://github.com/aryankori/quant-trading-portfolio-suite): options pricing, risk metrics and strategy backtesting with a Flask dashboard (Python)
+- [apple-stock-vs-iphone](https://github.com/aryankori/apple-stock-vs-iphone): what each iPhone's price would be worth today in Apple stock, 2007-2026 (TypeScript)
+- [asf-first-owned](https://github.com/aryankori/asf-first-owned): ArchiSteamFarm plugin that shows when your Steam account first got a game (C#)
+- [kruti_dev_converter](https://github.com/aryankori/kruti_dev_converter): converts Kruti Dev Hindi text to Unicode, offline (Python)
+- [tick-replay](https://github.com/aryankori/tick-replay): replays synthetic market tick data at any speed, as one Windows exe (Zig)
+- [cs2-market-intel](https://github.com/aryankori/cs2-market-intel): compares CS2 skin prices on CSFloat and Skinport after fees (Python)
+- [myanimelist-amoled-theme](https://github.com/aryankori/myanimelist-amoled-theme): pure black theme for MyAnimeList (CSS)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="stats/stats-dark.svg" />

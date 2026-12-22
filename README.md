@@ -4,6 +4,8 @@
 - [apple-stock-vs-iphone](https://github.com/aryankori/apple-stock-vs-iphone): what each iPhone's price would be worth today in Apple stock, 2007-2026 (TypeScript)
 - [asf-first-owned](https://github.com/aryankori/asf-first-owned): ArchiSteamFarm plugin that shows when your Steam account first got a game (C#)
 - [kruti_dev_converter](https://github.com/aryankori/kruti_dev_converter): converts Kruti Dev Hindi text to Unicode, offline (Python)
+- [syllabreel-app](https://github.com/aryankori/syllabreel-app): turns a syllabus and an exam date into one checked YouTube video per topic and a day plan (Rust)
+- [mcp-trace-board](https://github.com/aryankori/mcp-trace-board): live board for stateless MCP calls across many servers, early stage (Elixir)
 - [tick-replay](https://github.com/aryankori/tick-replay): replays synthetic market tick data at any speed, as one Windows exe (Zig)
 - [cs2-market-intel](https://github.com/aryankori/cs2-market-intel): compares CS2 skin prices on CSFloat and Skinport after fees (Python)
 - [myanimelist-amoled-theme](https://github.com/aryankori/myanimelist-amoled-theme): pure black theme for MyAnimeList (CSS)

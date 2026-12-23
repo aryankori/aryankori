@@ -1,0 +1,54 @@
+name: lake
+
+on:
+  schedule:
+    - cron: "41 */4 * * *"
+  push:
+    paths:
+      - "lake/lake.ml"
+      - "lake/layers/**"
+      - "lake/fonts/**"
+      - ".github/workflows/lake.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lake-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OCaml
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ocaml
+      - name: Draw the card
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_LOGIN: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          # today's count and the median active day of the last year, counted in India time
+          counts=$(gh api graphql -H "Time-Zone: Asia/Kolkata" -f login="$GH_LOGIN" -f query='
+            query($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar {
+              weeks { contributionDays { contributionCount } } } } } }' --jq '
+            [.data.user.contributionsCollection.contributionCalendar.weeks[].contributionDays[].contributionCount]
+            | (map(select(. > 0)) | sort) as $active
+            | "\(last) \($active[($active | length) / 2 | floor] // 0)"')
+          read -r today usual <<< "$counts"
+          ocaml lake/lake.ml "$today" "$usual" lake/upper-lake.svg
+      - name: Commit if changed
+        run: |
+          git add lake/upper-lake.svg
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update lake card"
+          git pull --rebase
+          git push

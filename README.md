@@ -1,3 +1,5 @@
+<img src="lake/upper-lake.svg" width="100%" alt="Animated painting of a small sailing boat on the Upper Lake in Bhopal, with the Raja Bhoj statue behind it. The number on the sail is how many contributions I made today." />
+
 - [bridge](https://github.com/aryankori/bridge): checks which of two AI coding agents' conflicting branches has code-owner sign-off (TypeScript)
 - [meowdoku](https://github.com/aryankori/meowdoku): solves Meowdoku puzzles from a phone screenshot, with an Android app (Python, Kotlin)
 - [quant-trading-portfolio-suite](https://github.com/aryankori/quant-trading-portfolio-suite): options pricing, risk metrics and strategy backtesting with a Flask dashboard (Python)

@@ -199,7 +199,8 @@ let scene day ~count ~line =
     pf {|<title id="t">Aryan Kori, on Upper Lake, Bhopal</title><desc id="d">%s. A painted scene of a small sailing boat on Bhopal's Upper Lake, with the Raja Bhoj statue behind it.</desc>|} line;
     pf {|<style>%s</style>|} (css day);
     {|<defs>|};
-    pf {|<clipPath id="card"><rect width="832" height="320" rx="16"/></clipPath>|};
+    (* one pixel inside the edge, or browsers leave specks there when they scale the card *)
+    pf {|<clipPath id="card"><rect x="1" y="1" width="830" height="318" rx="16"/></clipPath>|};
     (* drawn slightly oversize, so the pale paper edge of the painting stays outside the card *)
     pf {|<image id="sky" href="%s" x="-13" y="-7.600" width="858" height="257.800"/>|} (layer l.sky);
     pf {|<image id="wtr" href="%s" x="-22" y="243" width="876" height="80" preserveAspectRatio="none"/>|} (layer l.water);

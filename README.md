@@ -12,6 +12,8 @@
 - [cs2-market-intel](https://github.com/aryankori/cs2-market-intel): compares CS2 skin prices on CSFloat and Skinport after fees (Python)
 - [myanimelist-amoled-theme](https://github.com/aryankori/myanimelist-amoled-theme): pure black theme for MyAnimeList (CSS)
 
+Kaggle: [aryankori](https://www.kaggle.com/aryankori)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="stats/stats-dark.svg" />
   <img src="stats/stats-light.svg" alt="GitHub stats" />

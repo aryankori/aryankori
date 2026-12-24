@@ -1,4 +1,4 @@
-<img src="lake/upper-lake.svg" width="100%" alt="Animated painting of a small sailing boat on the Upper Lake in Bhopal, with the Raja Bhoj statue behind it. The number on the sail is how many contributions I made today." />
+<img src="cat/halftone-cat.svg" width="100%" alt="A sitting cat drawn in white halftone dots on blue. Beside it: how many contributions I made this year and this week, and one dot for each week of the year." />
 
 - [bridge](https://github.com/aryankori/bridge): checks which of two AI coding agents' conflicting branches has code-owner sign-off (TypeScript)
 - [meowdoku](https://github.com/aryankori/meowdoku): solves Meowdoku puzzles from a phone screenshot, with an Android app (Python, Kotlin)
@@ -18,5 +18,11 @@ Kaggle: [aryankori](https://www.kaggle.com/aryankori)
   <source media="(prefers-color-scheme: dark)" srcset="stats/stats-dark.svg" />
   <img src="stats/stats-light.svg" alt="GitHub stats" />
 </picture>
+
+<details>
+<summary>Upper Lake, Bhopal</summary>
+<br />
+<img src="lake/upper-lake.svg" width="100%" alt="Animated painting of a small sailing boat on the Upper Lake in Bhopal, with the Raja Bhoj statue behind it. The number on the sail is how many contributions I made today." />
+</details>
 
 <a href="https://discord.com/users/1136672010446057542"><img src="https://lanyard.cnrad.dev/api/1136672010446057542" alt="Discord presence" /></a>

@@ -8,6 +8,8 @@ on:
       - "lake/lake.ml"
       - "lake/layers/**"
       - "lake/fonts/**"
+      - "cat/cat.ml"
+      - "cat/fonts/**"
       - ".github/workflows/lake.yml"
   workflow_dispatch:
 
@@ -25,30 +27,33 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install OCaml
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ocaml
-      - name: Draw the card
+      - name: Draw the cards
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_LOGIN: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
-          # today's count and the median active day of the last year, counted in India time
+          # line 1: today's count and the median active day of the last year, for the lake
+          # line 2: the count of every week of the last year, for the cat; all in India time
           counts=$(gh api graphql -H "Time-Zone: Asia/Kolkata" -f login="$GH_LOGIN" -f query='
             query($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar {
               weeks { contributionDays { contributionCount } } } } } }' --jq '
-            [.data.user.contributionsCollection.contributionCalendar.weeks[].contributionDays[].contributionCount]
-            | (map(select(. > 0)) | sort) as $active
-            | "\(last) \($active[($active | length) / 2 | floor] // 0)"')
-          read -r today usual <<< "$counts"
+            [.data.user.contributionsCollection.contributionCalendar.weeks[] | [.contributionDays[].contributionCount]] as $weeks
+            | ($weeks | add) as $days
+            | ($days | map(select(. > 0)) | sort) as $active
+            | "\($days | last) \($active[($active | length) / 2 | floor] // 0)", ($weeks | map(add) | join(" "))')
+          { read -r today usual; read -r weeks; } <<< "$counts"
           ocaml lake/lake.ml "$today" "$usual" lake/upper-lake.svg
+          ocaml cat/cat.ml "$weeks" cat/halftone-cat.svg
       - name: Commit if changed
         run: |
-          git add lake/upper-lake.svg
+          git add lake/upper-lake.svg cat/halftone-cat.svg
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update lake card"
+          git commit -m "Update cards"
           git pull --rebase
           git push

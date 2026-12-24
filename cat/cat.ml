@@ -5,8 +5,9 @@
    It writes halftone-cat.svg, pet-the-cat.svg and the three buttons into the folder.
    The cat is a small 3D shape made of formulas; each dot is one ray, and its size is the brightness there.
    It moves with CSS inside the SVG; with reduced motion it is the plain drawing.
-   Plain OCaml, no packages. The font is embedded, so each SVG is one file.
-   .github/workflows/lake.yml redraws it every few hours, together with the lake card. *)
+   Plain OCaml 5, no packages. The font is embedded, so each SVG is one file.
+   .github/workflows/lake.yml redraws it every few hours, together with the lake card; it compiles
+   this file first, which is much faster than running it as a script. *)
 
 let pf = Printf.sprintf
 
@@ -304,19 +305,33 @@ let row_h = pitch *. sqrt 3. /. 2.
 let place (r, c) = ((float c +. (if r land 1 = 0 then 0. else 0.5)) *. pitch, float r *. row_h)
 let size v = int_of_float (sat v *. 12.99)
 
+(* [f 0], [f 1] ... [f (n - 1)], shared out among the cores; the list keeps that order.
+   Each call must stand alone: it may read shared values but not change them. *)
+let spread n f =
+  let out = Array.make n [] and next = Atomic.make 0 in
+  let rec work () =
+    let i = Atomic.fetch_and_add next 1 in
+    if i < n then (out.(i) <- f i; work ()) in
+  (* four at most: the drawing allocates a lot, and on more cores they mostly wait for each other to collect *)
+  let others = List.init (min 4 (Domain.recommended_domain_count ()) - 1) (fun _ -> Domain.spawn work) in
+  work ();
+  List.iter Domain.join others;
+  Array.to_list out
+
 (* every place between two columns and two rows, with the dots a picture has there *)
 let scan (left, right) (top, bottom) picture =
-  let found = ref [] in
-  for r = int_of_float (top /. row_h) - 1 to int_of_float (bottom /. row_h) + 1 do
+  let first = int_of_float (top /. row_h) - 1 and last = int_of_float (bottom /. row_h) + 1 in
+  let row i =
+    let r = first + i and found = ref [] in
     for c = 0 to int_of_float (right /. pitch) + 1 do
       let x, y = place (r, c) in
       if x > left && x < right && y >= top && y <= bottom then
         match List.filter_map (fun (part, v) -> if size v > 0 then Some (part, size v) else None) (picture x y) with
         | [] -> ()
         | dots -> found := ((r, c), dots) :: !found
-    done
-  done;
-  List.rev !found
+    done;
+    List.rev !found in
+  List.concat (spread (last - first + 1) row)
 
 (* one path per size keeps the file small; steps along a row are written as moves from the dot before *)
 let ink dots =

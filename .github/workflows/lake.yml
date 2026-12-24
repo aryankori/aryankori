@@ -43,11 +43,15 @@ jobs:
             | ($days | map(select(. > 0)) | sort) as $active
             | "\($days | last) \($active[($active | length) / 2 | floor] // 0) \($days[-7:] | add)", ($weeks | map(add) | join(" "))')
           { read -r today usual last_7; read -r weeks; } <<< "$counts"
-          ocaml lake/lake.ml "$today" "$usual" lake/upper-lake.svg
+          # the lake is drawn while the cat compiles
+          ocaml lake/lake.ml "$today" "$usual" lake/upper-lake.svg &
+          lake=$!
           # the date and hour in India pick the hats and the night's sleep
           # compiled, not run as a script: the cat is ray traced, and as a script it takes many times longer
           ocamlopt -o cat/draw cat/cat.ml
           cat/draw "$weeks" "$last_7" "$(TZ=IST-5:30 date '+%m-%d %H')" cat
+          # fails the step if the lake failed
+          wait "$lake"
       - name: Commit if changed
         run: |
           git add lake/upper-lake.svg cat/*.svg

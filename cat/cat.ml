@@ -2,6 +2,7 @@
    Run from the repo root:  ocaml cat/cat.ml "<w1> <w2> ... <wn>" <out.svg>
      the numbers are contributions per week over the last year, oldest first, this week last
    The cat is a small 3D shape made of formulas; each dot is one ray, and its size is the brightness there.
+   It breathes, blinks slowly and twitches an ear, with CSS inside the SVG; at rest it is the plain drawing.
    Plain OCaml, no packages. The font is embedded, so the SVG is one file.
    .github/workflows/lake.yml redraws it every few hours, together with the lake card. *)
 
@@ -75,6 +76,10 @@ let tail =
   let pieces = pieces (List.combine bends radii) in
   fun p -> List.fold_left (fun d piece -> blend 0.05 d (piece p)) 9. pieces
 
+(* the head without its ears, and the ears, both in the head's own axes *)
+let skull q = blend 0.10 (egg (0., 0.02, 0.) (0.44, 0.37, 0.37) q) (egg (0.13, -0.13, 0.27) (0.17, 0.12, 0.14) q)
+let ear q = blend 0.05 (limb (0.26, 0.20, -0.02) (0.335, 0.50, 0.0) 0.15 0.03 q) (limb (0.15, 0.29, -0.02) (0.335, 0.50, 0.0) 0.08 0.03 q)
+
 let surface p =
   let x, y, z = p in
   let m = (Float.abs x, y, z) in
@@ -84,10 +89,8 @@ let surface p =
   let body = blend 0.10 body legs in
   let ax, _, hy, hz = in_head p in
   let q = (ax, hy, hz) in
-  let head = blend 0.10 (egg (0., 0.02, 0.) (0.44, 0.37, 0.37) q) (egg (0.13, -0.13, 0.27) (0.17, 0.12, 0.14) q) in
-  let ear = blend 0.05 (limb (0.26, 0.20, -0.02) (0.335, 0.50, 0.0) 0.15 0.03 q) (limb (0.15, 0.29, -0.02) (0.335, 0.50, 0.0) 0.08 0.03 q) in
   let hollow = limb (0.27, 0.28, 0.13) (0.325, 0.45, 0.07) 0.08 0.015 q in
-  let head = Float.max (blend 0.06 head ear) (-.hollow) in
+  let head = Float.max (blend 0.06 (skull q) (ear q)) (-.hollow) in
   Float.min (tail p) (blend 0.12 body head)
 
 let normal p =
@@ -110,11 +113,15 @@ let turn (x, y, z) =
 let eye = turn (0., 1.42, 6.2)
 let light = turn (unit (-0.55, 0.75, 0.62))
 
-(* brightness of the card at x, y: 0 is bare blue, 1 is a full dot *)
-let brightness x y =
+(* the dots that move apart from the rest: one ear, the glints in the eyes, and the lids in rows from the top down *)
+type part = Still | Ear | Glint | Lid of int
+let lid_rows = 7
+
+(* the dots of the card at x, y, each with its part and its brightness: 0 is bare blue, 1 is a full dot *)
+let dots x y =
   let dir = turn (unit ((x -. 590.) /. 735., (150. -. y) /. 735. -. 0.03, -1.)) in
   match hit eye dir with
-  | None -> 0.
+  | None -> []
   | Some t ->
     let p = eye +| (t *| dir) in
     let n = normal p in
@@ -127,33 +134,75 @@ let brightness x y =
     (* soft tabby bands on the body and tail, then on the brow *)
     let v = if hy < -0.42 && Float.rem ((py *. 5.5) +. (0.5 *. sin (6. *. ax)) +. 20.) 1. < 0.30 then v *. 0.62 else v in
     let v = if hy > 0.14 && hz > 0. && ax < 0.17 && Float.rem ((ax *. 15.) +. 0.5) 1. < 0.40 then v *. 0.5 else v in
-    let inside cx cy rx ry = hypot ((ax -. cx) /. rx) ((hy -. cy) /. ry) < 1. in
+    let front = hz > 0.1 in
+    let u = (ax -. 0.17) /. 0.088 and w = (hy -. 0.03) /. 0.098 in
     let glint = hypot (hx -. (if hx > 0. then 0.145 else -0.195)) (hy -. 0.072) < 0.036 in
-    if hz <= 0.1 then v
-    else if glint then 1.
-    else if inside 0.17 0.03 0.088 0.098 || inside 0. (-0.085) 0.045 0.028 then 0.
-    else v
+    if front && hypot u w < 1. then
+      (* an open eye is bare blue with a glint; a shut one is fur with a curved line of bare blue *)
+      let shut = if Float.abs (w +. 0.42 -. (0.35 *. u *. u)) < 0.14 then 0. else v in
+      let row = int_of_float ((1. -. w) /. 2. *. float lid_rows) in
+      (Lid row, shut) :: (if glint then [ (Glint, 1.) ] else [])
+    else if front && hypot (ax /. 0.045) ((hy +. 0.085) /. 0.028) < 1. then []
+    else if hx > 0. && hy > 0.2 && ear (ax, hy, hz) < skull (ax, hy, hz) then [ (Ear, v) ]
+    else [ (Still, v) ]
 
 (* the cat sits between these columns, so the rest of the card needs no rays *)
 let left = 440. and right = 690.
 
-(* a honeycomb of dots in 12 sizes; one path per size keeps the file small *)
+(* a honeycomb of dots in 12 sizes; one path per size in each part keeps the file small *)
 let halftone =
   let pitch = 3.5 in
   let row_h = pitch *. sqrt 3. /. 2. in
-  let sizes = Array.init 13 (fun _ -> Buffer.create 4000) in
+  let parts = Hashtbl.create 16 in
+  let sizes part =
+    if not (Hashtbl.mem parts part) then Hashtbl.add parts part (Array.init 13 (fun _ -> Buffer.create 400));
+    Hashtbl.find parts part in
   for r = 0 to int_of_float (320. /. row_h) + 1 do
     for c = 0 to int_of_float (832. /. pitch) + 1 do
       let x = (float c +. (if r land 1 = 0 then 0. else 0.5)) *. pitch and y = float r *. row_h in
-      if x > left && x < right then begin
-        let k = int_of_float (sat (brightness x y) *. 12.99) in
-        if k > 0 then Buffer.add_string sizes.(k) (pf "M%.1f %.1fh0" x y)
-      end
+      if x > left && x < right then
+        List.iter (fun (part, v) ->
+            let k = int_of_float (sat v *. 12.99) in
+            if k > 0 then Buffer.add_string (sizes part).(k) (pf "M%.1f %.1fh0" x y)) (dots x y)
     done
   done;
-  String.concat "" (List.init 12 (fun i ->
-      let k = i + 1 in
-      pf {|<path stroke-width="%.2f" d="%s"/>|} (pitch *. 1.12 *. sqrt (float k /. 12.)) (Buffer.contents sizes.(k))))
+  fun part ->
+    String.concat "" (List.init 12 (fun i ->
+        let k = i + 1 in
+        match Buffer.contents (sizes part).(k) with
+        | "" -> ""
+        | d -> pf {|<path stroke-width="%.2f" d="%s"/>|} (pitch *. 1.12 *. sqrt (float k /. 12.)) d))
+
+(* ---- the motion ---- *)
+
+(* One loop is 12 seconds: three breaths, one slow blink, one ear twitch. Every part starts and ends at rest,
+   so the loop has no seam. Only transform and opacity change, and only on whole groups. *)
+let at seconds = pf "%.2f%%" (seconds /. 12. *. 100.)
+
+(* the lid comes down row by row, then lifts from the bottom row up, a little slower *)
+let blink name row rest away =
+  let shut = 2.2 +. (0.10 *. float row) and lift = 3.6 +. (0.13 *. float (lid_rows - 1 - row)) in
+  pf "@keyframes %s{0%%,%s,%s,100%%{opacity:%d}%s,%s{opacity:%d}}"
+    name (at shut) (at (lift +. 0.4)) rest (at (shut +. 0.3)) (at lift) away
+
+let motion =
+  String.concat "\n" [
+    "";
+    ".b{transform-origin:575px 314px;animation:b 4s ease-in-out infinite}@keyframes b{0%,100%{transform:none}42%{transform:scale(1.008,1.012)}}";
+    (* the ear leans along its own base line, 25 degrees down, so its root stays on the head *)
+    (let lean a = pf "{transform:rotate(25deg) skewX(%ddeg) rotate(-25deg)}" a in
+     pf ".e{transform-origin:604px 57px;animation:e 12s ease-in-out infinite}@keyframes e{0%%,%s,%s,100%%%s%s%s%s%s%s%s}"
+       (at 7.8) (at 8.55) (lean 0) (at 7.93) (lean (-19)) (at 8.07) (lean (-3)) (at 8.2) (lean (-12)));
+    ".g,.l{animation:g 12s ease-in-out infinite}.l{opacity:0}" ^ blink "g" 2 1 0;
+    String.concat "" (List.init lid_rows (fun row -> blink (pf "l%d" row) row 0 1));
+    "@media(prefers-reduced-motion:reduce){.b,.e,.g,.l{animation:none!important}}" ]
+
+let cat =
+  String.concat "" [
+    halftone Still;
+    pf {|<g class="e">%s</g>|} (halftone Ear);
+    pf {|<g class="g">%s</g>|} (halftone Glint);
+    String.concat "" (List.init lid_rows (fun row -> pf {|<g class="l" style="animation-name:l%d">%s</g>|} row (halftone (Lid row)))) ]
 
 (* ---- the numbers ---- *)
 
@@ -177,10 +226,10 @@ let card weeks =
   String.concat "\n" [
     {|<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 320" width="832" height="320" role="img" aria-labelledby="t">|};
     pf {|<title id="t">A sitting cat drawn in white halftone dots on blue. %s contribution%s this year, %s this week.</title>|} (commas total) (plural total) (commas this_week);
-    pf {|<style>%s</style>|} css;
+    pf {|<style>%s%s</style>|} css motion;
     (* one pixel inside the edge, or browsers leave specks there when they scale the card *)
     {|<rect x="1" y="1" width="830" height="318" rx="14" fill="#1f3df0"/>|};
-    pf {|<g stroke="#fff" stroke-linecap="round" fill="none">%s</g>|} halftone;
+    pf {|<g class="b" stroke="#fff" stroke-linecap="round" fill="none">%s</g>|} cat;
     pf {|<g fill="#fff">%s</g>|} (year weeks);
     pf {|<text class="n" x="34" y="108">%s</text>|} (commas total);
     pf {|<text class="y" x="38" y="138">contribution%s this year</text>|} (plural total);

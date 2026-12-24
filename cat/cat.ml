@@ -49,6 +49,11 @@ let unit v = (1. /. (len v +. 1e-12)) *| v
 (* turn the pair u, v by an angle *)
 let spin a (u, v) = ((u *. cos a) -. (v *. sin a), (u *. sin a) +. (v *. cos a))
 
+(* the same turn, for an angle used many times: its cosine and sine are worked out once *)
+let spinner a =
+  let c = cos a and s = sin a in
+  fun (u, v) -> ((u *. c) -. (v *. s), (u *. s) +. (v *. c))
+
 let egg centre (a, b, d) p =
   let x, y, z = p -| centre in
   let k0 = len (x /. a, y /. b, z /. d) and k1 = len (x /. (a *. a), y /. (b *. b), z /. (d *. d)) in
@@ -109,12 +114,13 @@ let neck = (0., -0.25, -0.05)
 (* a point in the head's own axes *)
 let in_head pose =
   let centre, lean = perch pose in
+  let yaw = spinner pose.yaw and lean = spinner (-.lean) and nod = spinner (-.pose.nod) in
   fun p ->
     let x, y, z = p -| centre in
-    let x, z = spin pose.yaw (x, z) in
-    let x, y = spin (-.lean) (x, y) in
+    let x, z = yaw (x, z) in
+    let x, y = lean (x, y) in
     let x, y, z = (x, y, z) -| neck in
-    let y, z = spin (-.pose.nod) (y, z) in
+    let y, z = nod (y, z) in
     (x, y, z) +| neck
 
 (* and back *)
@@ -152,9 +158,10 @@ let tail = function
   | Curled -> rope [ ((0.85, 0.16, 0.10), 0.13); ((0.72, 0.12, 0.56), 0.125); ((0.36, 0.11, 0.84), 0.115); ((-0.04, 0.10, 0.96), 0.08) ]
 
 (* the keyboard in its own axes: tipped so that its keys face the card *)
+let tilt = spinner (-0.62)
 let in_keyboard p =
   let x, y, z = p -| (0.03, 0.12, 0.92) in
-  let y, z = spin (-0.62) (y, z) in
+  let y, z = tilt (y, z) in
   (x, y, z)
 let keyboard p = box (0.46, 0.012, 0.18) (in_keyboard p)
 

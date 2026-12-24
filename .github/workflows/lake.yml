@@ -33,21 +33,22 @@ jobs:
           GH_LOGIN: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
-          # line 1: today's count and the median active day of the last year, for the lake
-          # line 2: the count of every week of the last year, for the cat; all in India time
+          # line 1: today's count and the median active day of the last year, for the lake; then the count of the last 7 days
+          # line 2: the count of every week of the last year; the cat uses both, and all of it is in India time
           counts=$(gh api graphql -H "Time-Zone: Asia/Kolkata" -f login="$GH_LOGIN" -f query='
             query($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar {
               weeks { contributionDays { contributionCount } } } } } }' --jq '
             [.data.user.contributionsCollection.contributionCalendar.weeks[] | [.contributionDays[].contributionCount]] as $weeks
             | ($weeks | add) as $days
             | ($days | map(select(. > 0)) | sort) as $active
-            | "\($days | last) \($active[($active | length) / 2 | floor] // 0)", ($weeks | map(add) | join(" "))')
-          { read -r today usual; read -r weeks; } <<< "$counts"
+            | "\($days | last) \($active[($active | length) / 2 | floor] // 0) \($days[-7:] | add)", ($weeks | map(add) | join(" "))')
+          { read -r today usual last_7; read -r weeks; } <<< "$counts"
           ocaml lake/lake.ml "$today" "$usual" lake/upper-lake.svg
-          ocaml cat/cat.ml "$weeks" cat/halftone-cat.svg
+          # the date and hour in India pick the hats and the night's sleep
+          ocaml cat/cat.ml "$weeks" "$last_7" "$(TZ=IST-5:30 date '+%m-%d %H')" cat
       - name: Commit if changed
         run: |
-          git add lake/upper-lake.svg cat/halftone-cat.svg
+          git add lake/upper-lake.svg cat/*.svg
           if git diff --cached --quiet; then
             echo "No changes"
             exit 0

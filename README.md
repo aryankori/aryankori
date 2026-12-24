@@ -1,4 +1,12 @@
-<img src="cat/halftone-cat.svg" width="100%" alt="A sitting cat drawn in white halftone dots on blue. Beside it: how many contributions I made this year and this week, and one dot for each week of the year." />
+<img src="cat/halftone-cat.svg" width="100%" alt="A cat drawn in white halftone dots on blue. It types in weeks when I commit a lot, dozes in quiet ones and sleeps at night. Beside it: how many contributions I made this year and this week, and one dot for each week of the year." />
+
+<a href="https://www.linkedin.com/in/aryan-kori-ak14"><img src="cat/button-linkedin.svg" width="32%" alt="LinkedIn" /></a> <a href="https://www.kaggle.com/aryankori"><img src="cat/button-kaggle.svg" width="32%" alt="Kaggle" /></a> <a href="https://github.com/aryankori?tab=repositories"><img src="cat/button-projects.svg" width="32%" alt="Projects" /></a>
+
+<details>
+<summary>Pet the cat</summary>
+<br />
+<img src="cat/pet-the-cat.svg" width="100%" alt="A hand strokes the head of the halftone cat. Its eyes are shut, small hearts float up and it purrs." />
+</details>
 
 - [bridge](https://github.com/aryankori/bridge): checks which of two AI coding agents' conflicting branches has code-owner sign-off (TypeScript)
 - [meowdoku](https://github.com/aryankori/meowdoku): solves Meowdoku puzzles from a phone screenshot, with an Android app (Python, Kotlin)

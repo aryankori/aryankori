@@ -20,6 +20,8 @@
 - [cs2-market-intel](https://github.com/aryankori/cs2-market-intel): compares CS2 skin prices on CSFloat and Skinport after fees (Python)
 - [myanimelist-amoled-theme](https://github.com/aryankori/myanimelist-amoled-theme): pure black theme for MyAnimeList (CSS)
 
+Portfolio: [v0-aryan-portfolio-zeta.vercel.app](https://v0-aryan-portfolio-zeta.vercel.app)
+
 Kaggle: [aryankori](https://www.kaggle.com/aryankori)
 
 <picture>
